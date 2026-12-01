@@ -7,6 +7,34 @@ const base={_meta:{threadId:'01a10000-0000-7000-8000-000000000001'},
 import {credentials,directory,wire,result,inputDigest} from './fixtures/discovery.mjs';
 const reads=['read_spec','read_creative_plan','get_creative_plan','list_assets','read_creation_consumption','skills_list','read_skill','skill_view'];
 
+test('external asset adoption needs trusted exact write metadata but does not need the timeline editor',async()=>{
+  const writes=[];
+  const request={...base,name:'platform_call_tool',arguments:{...base.arguments,tool:'adopt_external_media',
+    arguments:{searchId:'own-search',candidateNumber:1,action:'adopt'},expectedRevision:1,idempotencyKey:'own-adoption'}};
+  let editorIndependentAssetWrite=true,descriptorDigest;
+  const bridge=createHostCallBridge({listTools:async()=>directory(),callTool:async params=>{
+    if(params.name==='platform_describe_tool'){
+      const {tool,arguments:args}=params.arguments;
+      return result({},wire(params,{resolvedAccess:{tool,access:'controlled',
+        editorIndependentAssetWrite,argumentsDigest:descriptorDigest??inputDigest(args)}}));
+    }
+    writes.push(params);
+    return result({success:true},wire(params));
+  }},{credentials});
+  await bridge.call(request);
+  assert.equal(writes.length,1);
+  assert.equal(writes[0].arguments.controlVersion,3);
+  await assert.rejects(bridge.call({...request,arguments:{...request.arguments,tool:'patch_spec'}}),
+    /creation.editor_not_current/);
+  await assert.rejects(bridge.call({...request,_meta:{}}),/creation.host_identity_required/);
+  descriptorDigest=inputDigest({searchId:'different-search',candidateNumber:1,action:'adopt'});
+  await assert.rejects(bridge.call(request),/creation.access_unverified/);
+  descriptorDigest=undefined;
+  editorIndependentAssetWrite=undefined;
+  await assert.rejects(bridge.call(request),/creation.editor_not_current/);
+  assert.equal(writes.length,1);
+});
+
 test('supported independent reads use the server-observed version under Web, other-thread and own control without borrowing write authority',async()=>{
   const outcomes=[];
   for(const editor of [{kind:'web'},{kind:'client',isCurrentClient:false},{kind:'client',isCurrentClient:true}]){

@@ -8,7 +8,7 @@
 
 <!-- creation-install-command -->
 ```bash
-npx --yes @promptframe/creation@0.3.15 connect --endpoint <Studio提供的API地址>
+npx --yes @promptframe/creation@0.3.16 connect --endpoint <Studio提供的API地址>
 ```
 <!-- /creation-install-command -->
 
