@@ -9,6 +9,7 @@ export const PACKAGE = "@promptframe/creation";
 export const REPOSITORY = "ty-teams/promptframe-creation";
 export const REGISTRY = "https://registry.npmjs.org/";
 const root = fileURLToPath(new URL("..", import.meta.url));
+const spatialExamples = "docs/examples/spatial-stage/";
 const json = async (file) => JSON.parse(await readFile(file, "utf8"));
 const fail = (reason) => { throw new Error(`creation_release.${reason}`); };
 const digest = (bytes) => `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
@@ -40,6 +41,7 @@ export function validateFiles(files) {
     ".codex-plugin/plugin.json", ".agents/plugins/marketplace.json", ".mcp.json",
     ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".claude-mcp.json",
     "dist/cli.mjs", "dist/THIRD_PARTY_NOTICES.txt", "skills/creation-setup/SKILL.md",
+    ...["README.md", "generate.mjs", "stage.mjs", "parallax.mjs", "cash-flow.mjs"].map((file) => spatialExamples + file),
     "docs/install-guidance.json", "lib/antigravity-host-session.mjs", "lib/antigravity-installation.mjs"];
   if (required.some((name) => !files.includes(name))) fail("package_file_missing");
   if (files.some((name) => !/^(?:package\.json|README\.md|LICENSE|\.mcp\.json|\.claude-mcp\.json|(?:bin|dist|lib|skills|docs|\.codex-plugin|\.claude-plugin|\.agents\/plugins)\/[^\r\n]+)$/.test(name)
@@ -126,6 +128,14 @@ export async function smoke(directory) {
     if (!output.includes("promptframe-creation setup")) fail("installed_cli_failed");
     await Promise.all([".mcp.json", ".codex-plugin/plugin.json", ".agents/plugins/marketplace.json",
       "skills/video-creation/SKILL.md"].map((name) => readFile(path.join(installed, name))));
+    for (const example of ["parallax", "cash-flow"]) {
+      const spec = JSON.parse(run(process.execPath, [path.join(installed, spatialExamples, "generate.mjs"), example],
+        { cwd: temporary, env }));
+      if (!spec.scenes?.length || spec.scenes.some((scene) => !scene.spatial?.layers?.length)
+        || spec.meta.totalDurationInFrames !== spec.scenes.reduce((total, scene) => total + scene.durationInFrames, 0)) {
+        fail("installed_spatial_example_invalid");
+      }
+    }
     return { status: "isolated_install_passed" };
   } finally { await rm(temporary, { recursive: true, force: true }); }
 }
