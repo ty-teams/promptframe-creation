@@ -26,11 +26,14 @@ async function fixture(work,{host={kind:'codex'},hostSession}={}){
   const makeClient=(credentials,account)=>({
     getServerCapabilities:()=>({experimental:{'promptframe.accountIdentity':account}}),
     listTools:async()=>({tools:[{name:'observe_account',inputSchema:{type:'object',properties:{defer:{type:'boolean'}}},
-      _meta:{'promptframe.access':'independent-read'}}]}),
+      _meta:{'promptframe.access':'independent-read'}},
+      {name:'platform_read_onboarding',inputSchema:{type:'object'},_meta:{'promptframe.access':'independent-read'}}]}),
     callTool:async request=>{
       seen.push({account:localAccountKey(account),thread:request._meta?.threadId});
       if(request.arguments?.defer)await new Promise(resolve=>pending.push(resolve));
-      return{content:[{type:'text',text:JSON.stringify({account:localAccountKey(account)})}],_meta:{'promptframe.creation':{
+      const body=request.name==='platform_read_onboarding'
+        ?{contractVersion:'creation-project-onboarding/v1'}:{account:localAccountKey(account)};
+      return{content:[{type:'text',text:JSON.stringify(body)}],_meta:{'promptframe.creation':{
         contractVersion:'creation-transport-metadata/v1',platformDigest:account.platformDigest,accountDigest:account.accountDigest,
         installationDigest:sha(credentials.clientId),controllerDigest:sha(credentials.clientId+request._meta.threadId),
         host:{kind:host.kind,threadDigest:sha(request._meta.threadId)},
@@ -124,4 +127,21 @@ test('a missing optional directory keeps the original profile usable; an unreada
     assert.equal(f.seen.length,calls,'neither selected nor default account receives a business request');
     assert.deepEqual(await readFile(f.fileA),configA);assert.deepEqual(await readFile(f.fileB),configB);
   }finally{await chmod(f.root,0o700);}
+}));
+
+test('onboarding only projects a near-expiry component CLI grant for the connected account',()=>fixture(async f=>{
+  const soon=new Date(Date.now()+86400000).toISOString();
+  const later=new Date(Date.now()+8*86400000).toISOString();
+  await recordLocalAuthorization({root:f.root,identity:A,client:'component-cli',
+    configFile:f.fileA,endpoint:f.a.endpoint,token:f.a.token,expiresAt:soon});
+  await recordLocalAuthorization({root:f.root,identity:B,client:'component-cli',
+    configFile:f.fileB,endpoint:f.b.endpoint,token:f.b.token,expiresAt:later});
+  const onboarding=()=>f.bridge.call(params(threadA,'platform_read_onboarding'));
+  const near=value(await onboarding()).componentCliAuthorizationRenewal;
+  assert.equal(near.expiresAt,soon);
+  assert.equal(near.noticeDays,7);
+  assert.match(near.next,/promptframe login/);
+  assert.doesNotMatch(JSON.stringify(near),/configFile|credentialDigest|pf_create_/);
+  await f.bridge.call(params(threadA,'promptframe_local_select_account',{identityKey:localAccountKey(B)}));
+  assert.equal(value(await onboarding()).componentCliAuthorizationRenewal,undefined);
 }));
