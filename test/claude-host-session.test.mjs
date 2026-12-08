@@ -168,9 +168,12 @@ test('approved IDE entry points can prove writes while custom executables give a
  let executable='/workspace/tools/claude';
  const records={100:{pid:100,ppid:80,birth:'40',uid,device:1,inode:1,exe:'/usr/bin/node'},
   80:{pid:80,ppid:60,birth:'30',uid,device:1,inode:2,exe:'/bin/sh'},
-  60:{pid:60,ppid:1,birth:'20',uid,device:2,inode:3}};
+  60:{pid:60,ppid:4,birth:'20',uid,device:2,inode:3}};
  const inspectProcess=options=>claudeHostProcess({...options,pid:100,env:{CLAUDECODE:'1'},home:'/own',
-  readBirth:async pid=>({...records[pid],...(pid===60?{exe:executable}:{})}),
+  readBirth:async pid=>{
+   if(pid===4)throw Object.assign(Error('ancestral exe is unreadable'),{code:'EACCES'});
+   return {...records[pid],...(pid===60?{exe:executable}:{})};
+  },
   readExecutable:async()=>({uid,mode:0o755,dev:2,ino:3,isFile:()=>true}),readBoot:async()=>'own-boot'});
  const calls=[],client={listTools:async()=>directory(),callTool:async p=>{
   calls.push(p);return result({},wire(p,{host:'claude-code'}));

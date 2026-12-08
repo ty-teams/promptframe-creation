@@ -38,7 +38,7 @@ async function fixture(){
         p=catalog.plugins[0],dir=path.join(market.path,p.source),manifest=await json(path.join(dir,'.claude-plugin/plugin.json'));
       // Current Desktop keeps an installation record/cache path separately
       // from the immutable local folder it actually loads.
-      plugins=[{id:args[2],scope:'user',version:manifest.version,enabled:true,installPath:path.join(root,'claude-cache',manifest.version),
+      plugins=[...plugins.filter(plugin=>plugin.id!==args[2]),{id:args[2],scope:'user',version:manifest.version,enabled:true,installPath:path.join(root,'claude-cache',manifest.version),
         readFromFolder:dir,folderVersion:manifest.version}];
       if(loss==='plugin'){loss=null;throw Error('synthetic secret after committed plugin');}return '{}';
     }
@@ -136,6 +136,21 @@ test('malformed structured host lists remain unknown rather than authorizing a f
     const runClaude=args=>args.join(' ')==='plugin list --json'?Promise.resolve('[{}]'):f.runClaude(args);
     await assert.rejects(installForClaudeUser({sourceRoot:source,env:f.env,runClaude}),/claude_local_registration_unconfirmed/);
     assert.equal(f.counts().installs,0);assert.equal(f.counts().marketAdds,0);
+  }finally{await f.close();}
+});
+
+test('built-in plug-ins can omit installPath while the Creation registration must include it',async()=>{
+  const f=await fixture();
+  const builtin={id:'example@builtin',scope:'user',version:'1.0.0',enabled:true};
+  const options={sourceRoot:source,env:f.env,runClaude:f.runClaude,checkRuntime:f.checkRuntime};
+  try{
+    f.setPlugins([builtin,{...builtin,id:'promptframe-creation@promptframe-creation-user'}]);
+    await assert.rejects(installForClaudeUser(options),/claude_existing_registration_requires_review/);
+    assert.deepEqual(f.counts(),{marketAdds:0,installs:0,checks:0});
+    f.setPlugins([builtin]);
+    assert.equal((await installForClaudeUser(options)).registered,true);
+    assert.equal((await installForClaudeUser(options)).reused,true);
+    assert.deepEqual(f.counts(),{marketAdds:1,installs:1,checks:1});
   }finally{await f.close();}
 });
 

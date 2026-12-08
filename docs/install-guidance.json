@@ -1,7 +1,7 @@
 {
   "schemaVersion": "creation-install-guidance/v1",
   "package": "@promptframe/creation",
-  "version": "0.3.19",
+  "version": "0.3.20",
   "hosts": [
     {
       "kind": "codex",
