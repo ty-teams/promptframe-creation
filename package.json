@@ -1,6 +1,6 @@
 {
   "name": "@promptframe/creation",
-  "version": "0.3.17",
+  "version": "0.3.18",
   "private": false,
   "description": "PromptFrame video creation Skill, Codex plugin and MCP client bridge.",
   "repository": {

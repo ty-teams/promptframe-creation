@@ -80,6 +80,9 @@ test('multipart streams only the selected file, persists no path/grant, and obse
   const f=await fixture(t);const accepted=await f.call();assert.equal(accepted.uploadId,'own-upload');
   assert.equal(accepted.fileHost.location,'bridge_host');assert.equal(accepted.status,'transferring');
   const ready=await f.settled();assert.equal(ready.status,'ready');assert.equal(ready.assetId,'own-asset');
+  assert.equal(ready.specRef,'/api-proxy/assets/proxy/own-asset');
+  assert.equal(ready.planHandle,'asset-proxy://own-asset');
+  assert.equal(ready.next,'Spec 引用：/api-proxy/assets/proxy/own-asset；Plan 句柄：asset-proxy://own-asset');
   assert.deepEqual(f.puts,[1,2]);assert.equal(f.counts().completeCalls,1);
   assert.equal(ready.file.checksum,'sha256:'+createHash('sha256').update(f.bytes).digest('hex'));
   const folder=path.join(f.root,'state');assert.equal((await stat(folder)).mode&0o077,0);
@@ -128,7 +131,7 @@ test('terminal projection drops unsafe causes and unrelated details while keepin
   const f=await fixture(t,{derivationErrorCode:'asset_retention.reservation_missing'});
   await f.call();const ready=await f.settled();
   assert.equal(ready.status,'ready');assert.equal(ready.errorCode,undefined);assert.equal(ready.result.errorCode,undefined);
-  assert.match(ready.next,/Use this asset/);assert.deepEqual(f.puts,[1,2]);
+  assert.match(ready.next,/^Spec 引用：/u);assert.deepEqual(f.puts,[1,2]);
 });
 
 test('a lost part ACK pauses once; explicit new-bridge resume observes remote parts and sends only missing bytes',async t=>{

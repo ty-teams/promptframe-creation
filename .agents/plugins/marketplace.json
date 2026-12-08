@@ -9,7 +9,7 @@
       "source": {
         "source": "npm",
         "package": "@promptframe/creation",
-        "version": "0.3.17",
+        "version": "0.3.18",
         "registry": "https://registry.npmjs.org/"
       },
       "policy": {
