@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // Isolated supported-CLI simulator. Never run against a personal Codex home.
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import path from 'node:path';
 const args=process.argv.slice(2),file=process.env.CREATION_FIXTURE_STATE;
 if(!file)throw Error('fixture_state_required');
 const state=JSON.parse(await readFile(file,'utf8'));
-const save=()=>writeFile(file,JSON.stringify(state));
+const save=async()=>{
+ const next=file+'.'+process.pid;
+ await writeFile(next,JSON.stringify(state),{mode:0o600});
+ await rename(next,file);
+};
 const out=x=>process.stdout.write(JSON.stringify(x));
 if(args[0]==='--version')process.stdout.write('codex-cli 0.160.0\n');
 else if(args.slice(0,3).join(' ')==='plugin marketplace list')out({marketplaces:state.markets});
