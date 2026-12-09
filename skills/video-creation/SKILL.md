@@ -38,7 +38,13 @@ description: 在 PromptFrame 中规划、制作和接续视频，复用平台作
 
 采帧只证明画面状态；声音早晚、节奏和连贯仍需用户在 Studio 按正常速度播放确认。已受理任务沿原任务号观察。详见[多帧采样操作手册](https://github.com/ty-teams/promptframe-creation/blob/08376bc867410f3cd362b1476dc17f34eaff7742/docs/preview-frames.md)。
 
-要在 Studio 审片，沿 `studio_preview` 选择当前作品的准确页面和已加载版本，再控制同一页的播放模式、源帧选区与播暂停。以页面实际采纳的状态为准；网页上的后续操作优先于旧命令。播放控制不授予 Spec 编辑权，只有用户明确要求记为作品设置时才沿正常保存合同写入。
+要在 Studio 审片，先用 `studio_preview` 的 `read` 选中当前作品的准确页面和已加载版本。三类控制都由你直接发起，不需要请用户去点：
+
+- 预览来源：`action=set`，`mode=server`（正式组件）或 `local`（本机 dev 工程，节点须先在 Spec 里绑定 `componentSource`，并通过开发连接加载组件）。等同于工具栏的「本地预览 / 服务端预览」。支持空间世界本地预览的平台要求场景物件同时保留已准入的精确 `componentRef`。以页面读回的 `effectiveMode` 为准。
+- 播放方式与区间：`action=set_playback`，`playback.mode=normal` 或 `rangeLoop`。
+- 播放与暂停：`action=set_playback` 的 `playing`。
+
+以页面实际采纳的回执为准，网页上的后续操作优先于旧命令。这些控制不授予 Spec 编辑权。只有用户明确要求记为作品设置时，才走正常保存合同写入。
 
 需要整片或区间 MP4 时，从实时目录读取 `platform_export_mp4` 的当前合同。Web 与 MCP 使用同一报价与订单：先核保存版本、源帧半开区间、固定输出帧率、金额和有效期，确认后只提交一个逻辑请求。失回执只读取该原请求，不能换键重复导出；旧平台不支持区间时明确说明，不能改成整片。历史、产物下载和费用按各自实际结果读取。
 
