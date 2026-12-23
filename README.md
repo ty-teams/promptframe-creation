@@ -74,7 +74,7 @@ npm test
 | 工具包 | 用途 |
 | --- | --- |
 | [`@promptframe/cli`](https://www.npmjs.com/package/@promptframe/cli) | `promptframe` 命令：检查、预览、打包、上传和查询平台构建状态；使用已安装发行的随包说明或项目入门给出的版本导航 |
-| [`create-promptframe-component`](https://www.npmjs.com/package/create-promptframe-component) | 创建组件项目与本地预览入口 |
+| [`create-promptframe-component`](https://www.npmjs.com/package/create-promptframe-component) | 创建组件项目与本地预览入口；加 `--spatial-entry world` 生成整片工程：镜头、光线、成像、排版和声音的零件，另附样片作参考 |
 | [`@promptframe/component-kit`](https://www.npmjs.com/package/@promptframe/component-kit) | 组件布局、时序和预览等开发辅助能力 |
 | [`@promptframe/contracts`](https://www.npmjs.com/package/@promptframe/contracts) | 平台公开组件合同与标准 |
 
