@@ -79,7 +79,9 @@ test('built package uploads a selected image through real MCP stdio/HTTP with di
       idempotencyKey:'own-upload-stable',...(action==='upload'?{filePath:selected}:{})},_meta:{threadId:threadA}});
     const unresolved=await call('upload');
     assert.equal(unresolved.isError,true);
-    assert.deepEqual(JSON.parse(unresolved.content[0].text),{success:false,errorCode:'creation.connection_unresolved',
+    const {networkCode,...reported}=JSON.parse(unresolved.content[0].text);
+    assert.match(networkCode,/^(?:UND_ERR_SOCKET|ECONNRESET)$/);
+    assert.deepEqual(reported,{success:false,errorCode:'creation.connection_unresolved',requestDelivery:'unknown',
       action:'read_original_task_or_retry_same_idempotency_key'});
     assert.deepEqual([putCount,controls.length],[0,0]);
     assert.equal(JSON.parse((await call('upload')).content[0].text).uploadId,'original-upload');
