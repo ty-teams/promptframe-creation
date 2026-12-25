@@ -59,7 +59,7 @@ npm test
 
 ## 检查作品画面与播放
 
-服务端可检查保存版本的代表帧，Studio 可检查作者当前页面的本地或混合组件。选择来源、检查切点、处理标签页共享与取回结果，见[多帧采样操作手册](docs/preview-frames.md)。
+怎么选来源、采帧和处理标签页共享，由平台指引和工具说明提供。不经过 Studio 看本机组件，以及开发连接的排障，见[本机预览与排障](docs/preview-frames.md)。
 
 ## 空间镜头参考工程
 
@@ -92,7 +92,7 @@ Token是独立创作授权，不是codex mcp login。已有有效文件会复用
 
 GitHub Actions沿独立版本和既有OIDC流程发行；普通main只跑CI。包/lock/plugin版本一致，正式新版本用新的creation-v标签，已发布的版本和标签保持不变。详见[发布手册](docs/releasing.md)。
 
-开发连接可通过平台的 `studio_preview` 操作配置。将运行中的本机组件开发命令输出保存在本人可读写的私有 JSON 文件中，向工具提供明确的 `connectionFile` 路径、目标页面及版本；桥在核对当前编辑方后读取该文件，不把内容写进聊天或作品。已有工程按 `connectionId` 重新校验，实际连接和组件 loaded 分别查询。配对文件只在运行开发服务的电脑读取；刷新接回工程与浏览器屏幕共享授权分别处理。
+本机组件的开发连接由 `promptframe dev --studio-origin` 生成私密的 `connectionFile`，把它的路径传给平台的 `studio_preview`。桥在核对当前编辑方后读取该文件，不把内容写进聊天或作品。步骤见 video-creation Skill 的「在本机改组件」。
 
 ### 授权与客户端活动
 
