@@ -33,13 +33,9 @@ description: 在 PromptFrame 中规划、制作和接续视频，复用平台作
 
 组件写在独立的作者目录里，手册从入门返回的 `navigation.componentAuthoring` 取得。上传组件用 CLI 自己的授权，不用创作 Token。
 
-起步工程的 README 提到 `open_live_preview`，那是平台内置导演的工具，这里没有。改用本机开发连接：
+边改边看、取画面和定稿的步骤，照平台指引做；起步工程 README 里的说法和平台不一致时按平台的做。
 
-1. 运行 `npx promptframe dev <组件目录> --studio-origin <Studio 网页的源站>`，让它一直开着。不加这个参数只会打开本机预览页，连不上 Studio。
-2. 记下输出的 `connectionId` 和 `connectionFile`。后者是私密文件，要和桥在同一台机器上；只把路径传给 `studio_preview` 的 `connect_development`，不读出内容。
-3. 节点的 `componentSource` 写 `{"kind":"local_dev","devConnectionId":<connectionId>,"moduleId":<manifest.json 里的 id>}`。
-
-怎么连页面、采帧和定稿，照平台指引做。
+本机开发连接会生成一个 `connectionFile`，它是私密文件，要和桥在同一台机器上；只把路径传给平台工具，不读出内容。
 
 连接空闲 30 分钟会退出，用户明确要常驻时才加 `--idle-timeout 0`。交付时告诉用户用 `promptframe dev status` 查看，用 `promptframe dev stop <组件目录>` 关闭。
 
